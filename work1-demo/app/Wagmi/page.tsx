@@ -23,7 +23,7 @@ const defaultContractAddress = getAddress('0x58F85dE63FCe9895EdD350537B6b04Beb87
 const queryClient = new QueryClient()
 const config = createConfig({
   chains: [sepolia],
-  transports: { [sepolia.id]: http() },
+  transports: { [sepolia.id]: http('https://eth-sepolia.g.alchemy.com/v2/qKdp3vS81JSH_Z43Q9dXi') },
 })
 
 // ==========================================
@@ -152,9 +152,9 @@ function ContractEventListener() {
       address: getAddress(contractAddr),
       abi: erc20Abi,
       eventName: 'Transfer',
-      chainId: sepolia.id,
-      batch:false,
-      strict:true,
+      poll:true,
+      batch:true,
+      strict:false,
       onLogs: (logs) => {
         console.log(
           '收到新log',logs
@@ -167,6 +167,9 @@ function ContractEventListener() {
           logCache.current += logItem;
           setEventsLog(logCache.current);
         });
+      },
+      onError: (error) => {
+        console.error('❌ 监听出错:', error);
       },
     });
   return (
